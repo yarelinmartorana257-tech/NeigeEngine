@@ -16,8 +16,10 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.Nullable;
 import pers.neige.engine.NeigeEnginePlugin;
+import pers.neige.engine.common.gui.GuiItemData;
 import pers.neige.engine.effect.ClientLink;
 import pers.neige.engine.effect.EffectManager;
+import pers.neige.engine.platform.ServerAccess;
 import pers.neige.engine.manager.GuiManager;
 import pers.neige.engine.storage.EngineSlot;
 import pers.neige.engine.storage.SlotContainer;
@@ -88,6 +90,16 @@ public final class EnginePlayer {
     public void hideOverlay(@NonNull String id) { gui().closeOverlay(player, id, "api"); }
 
     public void setVariable(@NonNull String key, @NonNull String value) { gui().setVariable(player, key, value); }
+
+    /**
+     * Set a read-only item preview on the current GUI, or clear it with null or an empty stack.
+     * Only pass items whose entire serialized data may be shared with this player.
+     * @throws IllegalArgumentException for invalid variable names or compressed items larger than 12 KiB
+     */
+    public void setDisplayItem(@NonNull String key, @Nullable ItemStack item) {
+        gui().setVariable(player, GuiItemData.variable(key), item == null || ServerAccess.empty(item)
+            ? "" : GuiItemData.encode(item.serializeAsBytes()));
+    }
 
     public void setOverlayVariable(@NonNull String id, @NonNull String key, @NonNull String value) {
         gui().setOverlayVariable(player, id, key, value);
