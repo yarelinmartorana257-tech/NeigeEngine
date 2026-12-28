@@ -24,6 +24,7 @@ view.setOverlayVariable("quest", "target-name", "前往目标");
 | --- | --- |
 | 查询可用内容 | `api.guiIds()`、`presetTypes()`、`itemModelIds()`、`keyIds()`、`navigationIds()` 均返回当前配置快照，重载后重新获取 |
 | 连接与界面 | `view.link()`、`open`、`close`、`currentScreen`、`session`、`setVariable` |
+| [只读物品预览](gui-schema.md#只读物品预览) | `view.setDisplayItem(key, stack)` 更新当前界面引用该变量的 `item`，传入 `null` 清除 |
 | HUD 与世界 GUI | `showHud`、`showWorldGui`、`setOverlayVariable`、`overlayIds`、`hideOverlay`。同一定义可用不同实例 ID 同时显示。世界 GUI 支持固定位置或同区实体及高度偏移 |
 | 镜头 | `focus(preset, location)` 或 `focus(preset, entityUuid)`、`stopCamera()` |
 | 场景预设 | `play`、`playAt`、`attach`、`animate`、`stop`、`stopAll`。按[预设类别](effects.md#预设与播放)选择位置或挂载方式，访问条件照常检查 |

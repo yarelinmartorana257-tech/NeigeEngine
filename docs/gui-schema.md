@@ -191,6 +191,7 @@ components:
 | `frames` | 字符串 Evaluator 列表 | 空 | `frame` 的资源帧列表；`gif` 在无法解析资源时使用该字段 |
 | `item` | 字符串 Evaluator | `minecraft:air` | `slot` 使用的物品 ID |
 | `count` | 整数 Evaluator | `1` | `slot`/`item` 物品数量 |
+| `stack-variable` | 字符串 | 空 | `item` 读取完整展示物品的会话变量名 |
 | `identifier` | 字符串 Evaluator | 空 | `slot` 映射的服务端槽位；为空时使用静态展示物品 |
 | `interact` | 布尔值 Evaluator | `true` | 映射槽位是否接受点击、取放和 Shift 点击 |
 | `checked` | 布尔值 Evaluator | `false` | `checkbox` 初始状态 |
@@ -233,6 +234,28 @@ components:
 | `entity` | 创建玩家/原版实体客户端预览 | 无；实体本身不上传服务端 |
 
 坐标以 GUI 居中后的左上角为原点。`canvas` 与 `scroll` 的子组件 ID 使用 `$` 分隔层级，例如 `list$entry-1`。子组件坐标相对于父容器，`scroll` 子组件会被视口裁剪。
+
+### 只读物品预览
+
+商城和任务奖励可以在普通 GUI 的 `item` 上指定 `stack-variable`。填写变量名本身，长度为 1 到 64 个字符。保留名 `slots`、`session` 和 `update-sequence` 不可用。
+
+```yaml
+components:
+  reward:
+    type: item
+    x: 12
+    y: 12
+    width: 18
+    height: 18
+    stack-variable: rewardPreview
+    item: minecraft:paper
+```
+
+在玩家所属线程、界面打开后，附属插件调用 [EnginePlayer](server-api.md) 的 `view.setDisplayItem("rewardPreview", stack)`。用同名变量再次发送可刷新预览，传入 `null` 或空物品可清除。客户端按收到的物品组件和数量绘制，鼠标悬停时显示该物品的提示框。组件仍可响应原有按钮动作，无法从预览取走物品。
+
+仅在当前打开的自定义 GUI 中读取。变量缺失、清空、解码失败或客户端不支持时，沿用 `item` 和 `count`。省略 `item` 时回退为空。预览复用 Surface 的压缩 NBT 格式。压缩后超过 12 KiB 时，服务端 API 抛出参数异常并保留原值。
+
+只发送允许该玩家查看的物品副本。自定义数据也会发往客户端。购买、领取和库存变更仍须在服务端校验。
 
 ### 槽位映射与交互
 
