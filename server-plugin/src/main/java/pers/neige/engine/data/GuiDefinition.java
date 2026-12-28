@@ -16,6 +16,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import pers.neige.engine.common.gui.GuiComponentData;
 import pers.neige.engine.common.gui.GuiData;
 import pers.neige.engine.common.gui.GuiInputData;
+import pers.neige.engine.common.gui.GuiItemData;
 import pers.neige.engine.common.gui.GuiOverlayData;
 import pers.neige.engine.common.gui.GuiRefreshData;
 import pers.neige.engine.common.gui.GuiSlotData;
@@ -270,6 +271,9 @@ public final class GuiDefinition {
                 loadComponentRefresh(componentSection),
                 componentActions, clientActions);
             if (componentSection.contains("swallow")) component.setSwallow(value(componentSection, "swallow", false));
+            if ("item".equals(component.type) && componentSection.contains("stack-variable")) {
+                component.getStyle().put("stack-variable", GuiItemData.variable(componentSection.get("stack-variable")));
+            }
             if (GuiInputData.isInput(component.type) && componentSection.contains("max-length")) {
                 val input = GuiInputData.read(component.type, componentSection.get("max-length"));
                 component.getStyle().put("max-length", input.maxLength());
