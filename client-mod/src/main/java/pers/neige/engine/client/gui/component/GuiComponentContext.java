@@ -62,6 +62,12 @@ public interface GuiComponentContext extends ClientGuiSession {
     void drawItem(@NonNull GuiGraphicsExtractor graphics, @NonNull GuiBounds bounds,
                   @NonNull String item, int count);
 
+    /** Returns false when the component should use its ordinary item and count. */
+    default boolean drawDisplayItem(@NonNull GuiGraphicsExtractor graphics, @NonNull GuiBounds bounds,
+                                    @NonNull String variable) {
+        return false;
+    }
+
     default void drawTooltipItem(@NonNull GuiGraphicsExtractor graphics, @NonNull GuiBounds bounds,
                                  @NonNull String item, int count) {
         drawItem(graphics, bounds, item, count);
