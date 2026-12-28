@@ -187,6 +187,7 @@ The component key becomes `component` in client callbacks.
 | `frames` | String Evaluator list | Empty | Frame assets and fallback for undecodable GIFs |
 | `item` | String Evaluator | `minecraft:air` | Slot item ID |
 | `count` | Integer Evaluator | `1` | Slot or item quantity |
+| `stack-variable` | String | Empty | Session variable holding a read-only stack for an `item` |
 | `identifier` | String Evaluator | Empty | Server slot. Empty shows a static item |
 | `interact` | Boolean Evaluator | `true` | Allow clicks, transfers and Shift-click |
 | `checked` | Boolean Evaluator | `false` | Initial checkbox state |
@@ -229,6 +230,28 @@ Unused fields are ignored. Use kebab-case keys and hyphenated component IDs.
 | `entity` | Client player or entity preview | None. No entity upload |
 
 Coordinates start at the top left of the centered panel. Nested IDs use `$`, as in `list$entry-1`. Positions are relative to parents and clipped by scroll viewports.
+
+### Read-only item previews
+
+For a shop or reward preview, set `stack-variable` on an `item` in a regular GUI. Use a literal variable name of 1 to 64 characters. The names `slots`, `session` and `update-sequence` are reserved.
+
+```yaml
+components:
+  reward:
+    type: item
+    x: 12
+    y: 12
+    width: 18
+    height: 18
+    stack-variable: rewardPreview
+    item: minecraft:paper
+```
+
+After opening the GUI, call `view.setDisplayItem("rewardPreview", stack)` on the player's owning thread using [EnginePlayer](server-api.md). Send a replacement under the same key to refresh the preview. Pass `null` or an empty stack to clear it. The client renders the supplied components and count and shows the stack's tooltip on hover. Component actions still work. The preview cannot transfer items.
+
+Only the active custom GUI reads the variable. Missing, cleared or undecodable values and older clients fall back to `item` and `count`. Omit `item` for an empty fallback. Previews reuse the Surface compressed NBT format. The server API rejects compressed items larger than 12 KiB with an `IllegalArgumentException` and leaves the previous value intact.
+
+Send only copies the player may inspect, including their custom data. Validate purchases, claims and inventory changes on the server.
 
 ### Slot mapping and interaction
 

@@ -24,6 +24,7 @@ A scene result of `true` means the session accepted dispatch. Assets, distance, 
 | --- | --- |
 | Available content | `api.guiIds()`, `presetTypes()`, `itemModelIds()`, `keyIds()` and `navigationIds()` return configuration snapshots. Retrieve again after reload |
 | Link and screens | `view.link()`, `open`, `close`, `currentScreen`, `session`, `setVariable` |
+| [Read-only item previews](gui-schema.md#read-only-item-previews) | `view.setDisplayItem(key, stack)` updates items bound to this variable in the current GUI. Pass `null` to clear it. |
 | HUDs and world GUIs | `showHud`, `showWorldGui`, `setOverlayVariable`, `overlayIds`, `hideOverlay`. Use distinct instance IDs for simultaneous copies. Anchor to a position or same-region entity with height offset |
 | Camera | `focus(preset, location)`, `focus(preset, entityUuid)`, `stopCamera()` |
 | Scenes | `play`, `playAt`, `attach`, `animate`, `stop`, `stopAll`. Choose position or attachment by [preset type](effects.md#presets-and-playback). Access checks still apply |
