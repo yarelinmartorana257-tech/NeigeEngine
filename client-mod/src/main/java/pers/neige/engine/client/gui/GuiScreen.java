@@ -50,6 +50,7 @@ import pers.neige.engine.client.gui.component.GuiComponentFactory;
 import pers.neige.engine.client.gui.component.UiSlotStyle;
 import pers.neige.engine.client.gui.component.WidgetFont;
 import pers.neige.engine.client.gui.component.impl.InputComponent;
+import pers.neige.engine.client.gui.component.impl.ItemComponent;
 import pers.neige.engine.client.gui.motion.UiMotionEngine;
 import pers.neige.engine.client.gui.render.UiRenderContext;
 import pers.neige.engine.client.gui.render.UiStageScaler;
@@ -127,10 +128,15 @@ public final class GuiScreen extends Screen implements GuiComponentContext, UiRe
     private @Nullable GuiSurface surface;
     private boolean checkedSurface;
     private final SurfaceItems surfaceItems = new SurfaceItems();
+    private boolean hasDisplayItems;
 
     /** Read-only display item from a server-provided session variable (base64 gzip NBT). */
     public @NonNull ItemStack surfaceItem(@NonNull String key) {
-        if (disposed || surface == null || originalScreen != null || sessionId.isEmpty()
+        return surface == null ? ItemStack.EMPTY : displayItem(key);
+    }
+
+    private @NonNull ItemStack displayItem(@NonNull String key) {
+        if (disposed || originalScreen != null || sessionId.isEmpty()
             || Minecraft.getInstance().gui.screen() != this) return ItemStack.EMPTY;
         return surfaceItems.get(key, variables.get(key));
     }
@@ -241,6 +247,7 @@ public final class GuiScreen extends Screen implements GuiComponentContext, UiRe
             }
             if (isType(component, "scroll")) scrollOffsets.put(component.id(), 0);
             if (component instanceof InputComponent input) inputs.add(input);
+            if (component instanceof ItemComponent item && !item.stackVariable().isEmpty()) hasDisplayItems = true;
         }
     }
 
@@ -605,7 +612,7 @@ public final class GuiScreen extends Screen implements GuiComponentContext, UiRe
             if (component.parent().isEmpty()) renderComponent(graphics, component, mouseX, mouseY);
         }
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-        if ("transparent".equalsIgnoreCase(resolveClientValue("ne-slot-frame"))) {
+        if (hasDisplayItems || "transparent".equalsIgnoreCase(resolveClientValue("ne-slot-frame"))) {
             renderCursorAndTooltip(graphics, mouseX, mouseY, mouseX, mouseY);
         }
     }
@@ -614,19 +621,23 @@ public final class GuiScreen extends Screen implements GuiComponentContext, UiRe
         val player = Minecraft.getInstance().player;
         if (player == null) return;
         val carried = player.containerMenu.getCarried();
+        boolean transparent = "transparent".equalsIgnoreCase(resolveClientValue("ne-slot-frame"));
         if (!carried.isEmpty()) {
+            if (stage == null && !transparent) return;
             graphics.item(carried, mouseX - 8, mouseY - 8);
             graphics.itemDecorations(clientFont(), carried, mouseX - 8, mouseY - 8);
             return;
         }
-        if ("transparent".equalsIgnoreCase(resolveClientValue("ne-slot-frame"))) {
-            GuiComponent hovered = componentAt(lx, ly);
-            if (hovered != null && isMappedSlot(hovered)) {
-                ItemStack stack = resolveSlotItem(hovered);
-                if (stack != null && !stack.isEmpty()) {
-                    graphics.setTooltipForNextFrame(clientFont(), stack, mouseX, mouseY);
-                }
-            }
+        if (!transparent && !hasDisplayItems) return;
+        GuiComponent hovered = componentAt(lx, ly);
+        ItemStack stack;
+        if (hovered instanceof ItemComponent item && !item.stackVariable().isEmpty()) {
+            stack = displayItem(item.stackVariable());
+        } else if (transparent && hovered != null && isMappedSlot(hovered)) {
+            stack = resolveSlotItem(hovered);
+        } else return;
+        if (stack != null && !stack.isEmpty()) {
+            graphics.setTooltipForNextFrame(clientFont(), stack, mouseX, mouseY);
         }
     }
 
@@ -946,6 +957,15 @@ public final class GuiScreen extends Screen implements GuiComponentContext, UiRe
     public void drawItem(@NonNull GuiGraphicsExtractor graphics, @NonNull GuiBounds bounds,
                          @NonNull String item, int count) {
         drawStack(graphics, bounds, itemStack(item, count));
+    }
+
+    @Override
+    public boolean drawDisplayItem(@NonNull GuiGraphicsExtractor graphics, @NonNull GuiBounds bounds,
+                                   @NonNull String variable) {
+        val stack = displayItem(variable);
+        if (stack.isEmpty()) return false;
+        drawStack(graphics, bounds, stack);
+        return true;
     }
 
     @Override

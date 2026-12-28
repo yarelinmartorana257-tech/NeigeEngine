@@ -3,6 +3,7 @@ package pers.neige.engine.client.gui;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
 import pers.neige.engine.client.platform.ClientAccess;
+import pers.neige.engine.common.gui.GuiItemData;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -12,14 +13,13 @@ import java.util.Map;
 
 /** Per-surface cache for read-only display items received from the server. Clear on surface close. */
 public final class SurfaceItems {
-    static final int MAX_ENCODED = 16384;
     private record Cached(String source, ItemStack item) {}
     private final Map<String,Cached> items = new LinkedHashMap<>();
     public void clear() { items.clear(); }
 
     /** Returns a borrowed item for painting. Do not store it in the player's inventory. */
     public ItemStack get(String key, String value) {
-        if (value == null || value.isBlank() || value.length() > MAX_ENCODED || key.length() > 64) {
+        if (value == null || value.isBlank() || value.length() > GuiItemData.MAX_ENCODED || key.length() > GuiItemData.MAX_KEY) {
             items.remove(key);
             return ItemStack.EMPTY;
         }
